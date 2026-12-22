@@ -6,6 +6,7 @@
 (menu-bar-mode -1)
 (tool-bar-mode -1)
 (scroll-bar-mode -1)
+(visual-line-mode 1)
 
 (setq display-line-numbers-type 'relative)
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
@@ -116,7 +117,7 @@
 (use-package org-roam
   :ensure t
   :custom
-  (org-roam-directory (file-truename "~/Documents/org"))  ; subfolder, so ~/org's other files stay out of the database
+  (org-roam-directory (file-truename "~/org/roam"))  ; subfolder, so ~/org's other files stay out of the database
   (org-roam-completion-everywhere t)                 ; complete note titles while typing
   (org-hide-emphasis-markers t)       ; Hide *bold*, /italic/, =code= symbols
   (org-pretty-entities t)             ; Render \alpha, \to, etc. as UTF-8 symbols
@@ -141,6 +142,29 @@
   (org-appear-autolinks t)            ; Reveal [[org-roam]] link syntax on hover
   (org-appear-autosubmarkers t))
 
+(setq org-directory "~/org")
+(setq org-agenda-files (list (expand-file-name "inbox.org" org-directory))
+      org-default-notes-file (expand-file-name "inbox.org" org-directory))
+(setq org-capture-templates
+      '(("r" "Research" entry
+         (file+headline org-default-notes-file "Research")
+         "* TODO Look into %?\n  :PROPERTIES:\n  :CREATED: %U\n  :END:")
+        ("s" "Scheduled / Deadline" entry
+         (file+headline org-default-notes-file "Tasks")
+         "* TODO %?\n  SCHEDULED: %^t\n  :PROPERTIES:\n  :CREATED: %U\n  :END:")
+        ("n" "Quick Note / Idea" entry
+         (file+headline org-default-notes-file "Notes")
+         "* %? :note:\n  %U\n  %a")))
+(setq org-roam-capture-templates
+      '(("d" "default" plain "%?"
+         :target (file+head "%<%Y%m%d%H%M%S>-${slug}.org"
+                            "#+title: ${title}\n\n")
+         :unnarrowed t)
+        ("l" "lecture" plain
+         "* Course: %^{Course|CS-3600|MATH-3012}\n* Date: %U\n\n"
+         :target (file+head "lectures/%<%Y%m%d%H%M%S>-${slug}.org"
+                            "#+title: ${title}\n#+filetags: :lecture:\n\n")
+         :unnarrowed t)))
 
 ;; extras
 (use-package mixtape
@@ -181,7 +205,7 @@
     "."  '(find-file :which-key "find file")
 
     "f"  '(:ignore t :which-key "file")
-    "ff" '(project-find-file :which-key "find file in project")
+    "ff" '(consult-fd :which-key "find file in project")
     "fg" '(consult-ripgrep :which-key "grep project")
     "fr" '(consult-recent-file :which-key "recent files")
     "fb" '(consult-line :which-key "search buffer")
@@ -202,15 +226,17 @@
     "g"  '(:ignore t :which-key "git")
     "gg" '(magit-status :which-key "magit")
 
-    "n"  '(:ignore t :which-key "notes")
-    "nf" '(org-roam-node-find :which-key "find or create note")
-    "ni" '(org-roam-node-insert :which-key "insert link to note")
-    "nl" '(org-roam-buffer-toggle :which-key "backlinks panel")
-    "nc" '(org-roam-capture :which-key "capture new note")
-    "nd" '(org-roam-dailies-goto-today :which-key "today's journal")
+    "o"  '(:ignore t :which-key "org")
+    "oa" '(org-agenda :which-key "org agenda")
+    "oc" '(org-capture :which-key "org capture")
+    "on"  '(:ignore t :which-key "org node")
+    "onf" '(org-roam-node-find :which-key "find or create note")
+    "oni" '(org-roam-node-insert :which-key "insert link to note")
+    "onl" '(org-roam-buffer-toggle :which-key "backlinks panel")
+    "onc" '(org-roam-capture :which-key "org roam capture")
+    "ond" '(org-roam-dailies-goto-today :which-key "today's journal")
 
-    "o"  '(:ignore t :which-key "open")
-    "oe" '(project-eshell :which-key "eshell")
+    "t" '(ghostel :which-key "eshell")
 
     "h"  '(:keymap help-map :which-key "help") ; same keys as C-h
 
